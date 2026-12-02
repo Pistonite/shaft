@@ -21,7 +21,7 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
     // copy zip for windows from registry
     hmgr::repo::ensure_checkout()?;
 
-    let pkg_path = cu::path!(hmgr::paths::repo_registry_packages() / "zip");
+    let pkg_path = cu::path!((hmgr::paths::repo_registry_packages()) / "zip");
     let zip_path = pkg_path.join("zip-win");
     let unzip_path = pkg_path.join("unzip-win");
     let install_path = ctx.install_dir();
@@ -49,7 +49,7 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
     ))?;
     ctx.add_item(Item::link_bin(
         bin_name!("unzip"),
-        ShimCommand::target(install_path.join("zip.exe").into_utf8()?),
+        install_path.join("unzip.exe").into_utf8()?,
     ))?;
 
     CFG_VERSION.update()?;
