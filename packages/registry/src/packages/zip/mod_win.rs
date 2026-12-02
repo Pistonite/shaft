@@ -1,12 +1,18 @@
 //! Zip and Unzip commands
 use crate::pre::*;
 
+// The zip binaries are downloaded from GnuWin32
+// The unzip binaries are compiled using Visual Studio 2022 (MSVC 19.36)
+// with statically linked CRT, on my machine.
+
 register_binaries!("zip", "unzip");
-binary_dependencies!(Git);
+
+version_cache!(static CFG_VERSION = metadata::coreutils::zip::CFG_VERSION);
 
 pub fn verify(_: &Context) -> cu::Result<Verified> {
     check_in_shaft!("zip");
     check_in_shaft!("unzip");
+    check_version_cache!(CFG_VERSION);
     Ok(Verified::UpToDate)
 }
 
@@ -15,15 +21,19 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
     // copy zip for windows from registry
     hmgr::repo::ensure_checkout()?;
 
-    let mut zip_path = hmgr::paths::repo_registry_packages();
-    zip_path.extend(["zip", "zip-win"]);
+    let pkg_path = cu::path!(hmgr::paths::repo_registry_packages() / "zip");
+    let zip_path = pkg_path.join("zip-win");
+    let unzip_path = pkg_path.join("unzip-win");
     let install_path = ctx.install_dir();
     cu::check!(
         cu::fs::rec_copy_inefficiently(&zip_path, &install_path),
         "failed to copy zip binaries from repo"
     )?;
+    cu::check!(
+        cu::fs::rec_copy_inefficiently(&unzip_path, &install_path),
+        "failed to copy unzip binaries from repo"
+    )?;
 
-    // note that GnuWin for unzip is outdated, so we are using the one from git
     Ok(())
 }
 
@@ -37,13 +47,12 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
         bin_name!("zip"),
         ShimCommand::target(install_path.join("zip.exe").into_utf8()?),
     ))?;
-
-    // note that GnuWin for unzip is outdated, so we are using the one from git
-    let exe_path = opfs::find_in_wingit("usr/bin/unzip.exe")?;
-    ctx.add_item(Item::shim_bin(
+    ctx.add_item(Item::link_bin(
         bin_name!("unzip"),
-        ShimCommand::target(exe_path.into_utf8()?),
+        ShimCommand::target(install_path.join("zip.exe").into_utf8()?),
     ))?;
+
+    CFG_VERSION.update()?;
 
     Ok(())
 }
