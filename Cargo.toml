@@ -19,7 +19,7 @@ members = [
 
 [workspace.dependencies.cu]
 package = "pistonite-cu"
-version = "0.9.9"
+version = "0.9.10"
 # path = "../cu/packages/copper"
 
 [workspace.dependencies.pm]
@@ -44,9 +44,9 @@ sysinfo = "0.38.4" # need to build on rust-version 1.93
 reqwest = "0.13.5"
 boa_engine = "0.22.0"
 fs2 = "0.4.3"
-fxhash = "0.2.1"
 winreg = "0.56.0"
 which = "8.0.6"
 clap = "4.6.9"
 tungstenite = "0.30.0"
 clipboard-win = "5.4.3"
+rustc-hash = "2.1.3"

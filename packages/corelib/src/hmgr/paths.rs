@@ -1,6 +1,9 @@
 use std::ffi::OsString;
+use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
+
+use rustc_hash::FxHasher;
 
 static HOME_PATH: OnceLock<PathBuf> = OnceLock::new();
 
@@ -111,7 +114,11 @@ pub fn download(identifier: impl AsRef<Path>, url: impl AsRef<str>) -> PathBuf {
     download_file_impl(identifier.as_ref(), url.as_ref())
 }
 fn download_file_impl(identifier: &Path, url: &str) -> PathBuf {
-    let hash = fxhash::hash64(url);
+    let hash = {
+        let mut hasher = FxHasher::default();
+        url.hash(&mut hasher);
+        hasher.finish()
+    };
     let mut path_part = OsString::new();
     if let Some(stem) = identifier.file_stem() {
         path_part.push(stem);
