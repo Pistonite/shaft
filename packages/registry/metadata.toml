@@ -48,11 +48,11 @@ uutils_sed.VERSION = "0.3.0"
 [shellutils]
 ALIAS_VERSION = "10"
 which.VERSION = "0.1.7"
-viopen.VERSION = "0.2.3"
-vipath.VERSION = "0.1.10"
+viopen.VERSION = "0.2.4"
+vipath.VERSION = "0.1.11"
 n.VERSION = "0.1.2"
-wsclip.VERSION = "0.1.11"
-lfmt.VERSION = "0.2.3"
+wsclip.VERSION = "0.1.12"
+lfmt.VERSION = "0.2.4"
 
 [git]
 'cfg(windows)'.ALIAS_VERSION = "1"
