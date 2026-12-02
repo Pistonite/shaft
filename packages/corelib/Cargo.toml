@@ -13,7 +13,7 @@ shaftim-build = { path = "../shaftim-build", default-features = false }
 enumset.workspace = true
 boa_engine.workspace = true
 fs2.workspace = true
-fxhash.workspace = true
+rustc-hash.workspace = true
 reqwest = { workspace = true, features = ["blocking", "gzip"] }
 serde.workspace = true
 sha2.workspace = true
