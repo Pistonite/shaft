@@ -12,11 +12,20 @@ pub fn verify(ctx: &Context) -> cu::Result<Verified> {
     match cu::which("pwsh") {
         Err(_) => return Ok(Verified::NotInstalled),
         Ok(path) => {
-            if path != hmgr::paths::binary(bin_name!("pwsh"))
-            // sometimes inside the shell, the pwsh executable can point
-            // to the real executable, so we need this extra check
-            && path != ctx.install_dir().join(bin_name!("pwsh"))
-            {
+            // don't error for Windows default location (from winget installation, for example)
+            let c = PathBuf::from(opfs::system_drive()?);
+            if path == cu::path!(c / "Program Files" / "PowerShell" / "7" / bin_name!("pwsh")) {
+                cu::warn!("found PowerShell 7 in default installation location, ignoring it");
+                return Ok(Verified::NotInstalled);
+            }
+
+            let mut allow = path == hmgr::paths::binary(bin_name!("pwsh"));
+            if !allow {
+                // sometimes inside the shell, the pwsh executable can point
+                // to the real executable, so we need this extra check
+                allow = path == ctx.install_dir().join(bin_name!("pwsh"));
+            }
+            if !allow {
                 cu::bail!(
                     "found existing '{}' installed outside of shaft, please uninstall it first (at '{}')",
                     "pwsh",
@@ -94,7 +103,7 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
 pub fn configure(ctx: &Context) -> cu::Result<()> {
     let install_dir = ctx.install_dir();
     let pwsh_exe = install_dir.join("pwsh.exe");
-    ctx.add_item(Item::shim_bin(
+    ctx.add_item(Item::shim_sys_bin(
         bin_name!("pwsh"),
         ShimCommand::target(pwsh_exe.as_utf8()?),
     ))?;

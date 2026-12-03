@@ -71,7 +71,7 @@ impl ItemMgr {
             Item::SessionEnvVar(_, _, _) => {}
             Item::LinkBin(_, _, _) => self.link_dirty = true,
             Item::LinkSysBin(_, _) => self.link_dirty = true,
-            Item::ShimBin(_, _) => self.shim_dirty = true,
+            Item::ShimBin(_, _, _) => self.shim_dirty = true,
             Item::Pwsh(_) => {}
             Item::Bash(_) => {}
             Item::Zsh(_) => {}
@@ -134,8 +134,11 @@ impl ItemMgr {
                     sbin_to_remove.push(bin.to_string());
                     // removing a link does not make links dirty
                 }
-                Item::ShimBin(bin, _) => {
+                Item::ShimBin(bin, _, is_sys_bin) => {
                     bin_to_remove.push(bin.to_string());
+                    if *is_sys_bin {
+                        sbin_to_remove.push(bin.to_string());
+                    }
                     self.shim_dirty = true;
                 }
                 Item::Pwsh(_) => {}
@@ -277,12 +280,16 @@ impl ItemMgr {
 
     #[cu::context("failed to build shims")]
     fn rebuild_shim(&self, bar: Option<&Arc<cu::ProgressBar>>) -> cu::Result<()> {
+        let mut sys_shims = BTreeSet::new();
         let mut shim_config = ShimConfig::default();
         for entry in &self.items {
             use std::collections::btree_map::Entry;
-            let Item::ShimBin(name, args) = &entry.item else {
+            let Item::ShimBin(name, args, is_sys_bin) = &entry.item else {
                 continue;
             };
+            if *is_sys_bin {
+                sys_shims.insert(name.to_string());
+            }
 
             match shim_config.entry(name.to_string()) {
                 Entry::Occupied(_) => {
@@ -354,11 +361,16 @@ impl ItemMgr {
 
         // create new links
         let bin_root = hmgr::paths::bin_root();
+        let sbin_root = hmgr::paths::sbin_root();
         cu::fs::make_dir(&bin_root)?;
-        let mut link_paths = Vec::with_capacity(shim_config.len());
+        cu::fs::make_dir(&sbin_root)?;
+
+        let mut link_paths = Vec::with_capacity(shim_config.len() + sys_shims.len());
         for name in shim_config.keys() {
-            let target = bin_root.join(name);
-            link_paths.push(target);
+            if sys_shims.contains(name) {
+                link_paths.push(sbin_root.join(name));
+            }
+            link_paths.push(bin_root.join(name));
         }
         let link_paths = link_paths
             .iter()
@@ -421,7 +433,9 @@ pub enum Item {
     ///    (because of DLL dependency, usually)
     /// 2. If the target binary or script should be invoked with extra
     ///    arguments.
-    ShimBin(String, ShimCommand),
+    ///
+    /// if sbin is true, the shim is also put into sbin
+    ShimBin(String, ShimCommand, bool /* sbin */),
 
     /// Powershell script added to the init.pwsh script
     Pwsh(String),
@@ -481,7 +495,12 @@ impl Item {
 
     #[inline(always)]
     pub fn shim_bin(name: impl Into<String>, command: ShimCommand) -> Self {
-        Self::ShimBin(name.into(), command)
+        Self::ShimBin(name.into(), command, false)
+    }
+
+    #[inline(always)]
+    pub fn shim_sys_bin(name: impl Into<String>, command: ShimCommand) -> Self {
+        Self::ShimBin(name.into(), command, true)
     }
 
     #[inline(always)]

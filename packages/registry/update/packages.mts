@@ -440,17 +440,17 @@ export const pkg_cmake: PackageFn = (meta) => [
 export const pkg_ninja: PackageFn = (meta) => [
     fetch_from_github_release({
         repo: meta.repo(),
-        artifacts: () => ["ninja-winarm64.zip", "ninja-win.zip", "ninja-linux.zip"],
-        query: (_, tag, [arm, x64, linux]) => ({
-            [cfg_windows("VERSION")]: strip_v(tag),
-            [cfg_linux("VERSION")]: strip_v(tag),
+        artifacts: () => ["ninja-winarm64.zip", "ninja-win.zip", "ninja-linux.zip", "ninja-mac.zip"],
+        query: (_, tag, [arm, x64, linux, mac]) => ({
+            VERSION: strip_v(tag),
             ...match_cpu_arch(cfg_windows("SHA"), { arm: arm.sha, x64: x64.sha }),
             ...match_cpu_arch(cfg_linux("SHA"), { arm: "<unsupported>", x64: linux.sha }),
+            ...match_cpu_arch(cfg_macos("SHA"), { arm: mac.sha, x64: "<unsupported>" }),
             ...match_cpu_arch(cfg_windows("URL"), { arm: arm.url, x64: x64.url }),
             ...match_cpu_arch(cfg_linux("URL"), { arm: "<unsupported>", x64: linux.url }),
+            ...match_cpu_arch(cfg_macos("URL"), { arm: mac.url, x64: "<unsupported>"}),
         })
     }),
-    fetch_from_homebrew({ package: "ninja", query: (v) => ({ [cfg_macos("VERSION")]: v }) })
 ]
 export const pkg_starship = default_cratesio_fetcher("starship");
 export const pkg_nvim: PackageFn = (meta) => [
