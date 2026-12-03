@@ -36,7 +36,7 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
     Ok(())
 }
 
-pub fn uninstall(_: &Context) -> cu::Result<()> {
+pub fn uninstall(ctx: &Context) -> cu::Result<()> {
     ctx.move_install_to_old_if_exists()?;
     Ok(())
 }
