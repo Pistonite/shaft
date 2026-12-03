@@ -191,7 +191,7 @@ impl Env {
             Item::Zsh(_) => self.zsh_dirty = true,
             Item::LinkBin(_, _, _) => {}
             Item::LinkSysBin(_, _) => {}
-            Item::ShimBin(_, _) => {}
+            Item::ShimBin(_, _, _) => {}
             Item::Pwsh(_) => {}
             Item::Cmd(_) => {}
         }

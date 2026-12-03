@@ -12,10 +12,16 @@ pub fn verify(_: &Context) -> cu::Result<Verified> {
 
 pub fn install(ctx: &Context) -> cu::Result<()> {
     if cu::which("cargo-binstall").is_ok() {
-        epkg::cargo::binstall("cargo-binstall", ctx.bar_ref())
-    } else {
-        epkg::cargo::install("cargo-binstall", None, ctx.bar_ref())
+        match epkg::cargo::binstall("cargo-binstall", ctx.bar_ref()) {
+            Ok(_) => return Ok(()),
+            Err(e) => {
+                cu::warn!("failed to cargo-binstall cargo-binstall: {e:?}");
+                cu::warn!("falling back to cargo-install cargo-binstall");
+            }
+        }
     }
+
+    epkg::cargo::install("cargo-binstall", None, ctx.bar_ref())
 }
 
 pub fn uninstall(_: &Context) -> cu::Result<()> {

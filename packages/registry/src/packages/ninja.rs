@@ -3,6 +3,7 @@
 use crate::pre::*;
 
 register_binaries!("ninja");
+binary_dependencies!(_7z);
 
 pub fn verify(_: &Context) -> cu::Result<Verified> {
     check_in_shaft!("ninja");
@@ -10,6 +11,7 @@ pub fn verify(_: &Context) -> cu::Result<Verified> {
     check_outdated!(v.trim(), metadata[ninja]::VERSION);
     Ok(Verified::UpToDate)
 }
+
 pub fn download(ctx: &Context) -> cu::Result<()> {
     hmgr::download_file(
         "ninja.zip",
@@ -21,22 +23,20 @@ pub fn download(ctx: &Context) -> cu::Result<()> {
 }
 
 pub fn install(ctx: &Context) -> cu::Result<()> {
-    let install_dir = ctx.install_dir();
-    let ninja_dir = install_dir.join("ninja");
+    let ninja_dir = cu::path!((ctx.install_dir()) / "ninja");
     let ninja_zip = hmgr::paths::download("ninja.zip", metadata::ninja::URL());
     opfs::unarchive(&ninja_zip, ninja_dir, true)?;
     Ok(())
 }
 
 pub fn configure(ctx: &Context) -> cu::Result<()> {
-    let install_dir = ctx.install_dir();
-    let ninja_dir = install_dir.join("ninja");
-    let from = hmgr::paths::binary("ninja.exe").into_utf8()?;
-    let to = ninja_dir.join("ninja.exe").into_utf8()?;
+    let from = hmgr::paths::binary(bin_name!("ninja")).into_utf8()?;
+    let to = cu::path!((ctx.install_dir()) / "ninja" / bin_name!("ninja")).into_utf8()?;
     ctx.add_item(Item::link_bin(from, to))?;
     Ok(())
 }
 
-pub fn uninstall(_: &Context) -> cu::Result<()> {
+pub fn uninstall(ctx: &Context) -> cu::Result<()> {
+    ctx.move_install_to_old_if_exists()?;
     Ok(())
 }

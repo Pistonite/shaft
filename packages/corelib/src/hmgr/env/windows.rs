@@ -204,7 +204,7 @@ impl Env {
             Item::Cmd(_) => self.cmd_dirty = true,
             Item::LinkBin(_, _, _) => {}
             Item::LinkSysBin(_, _) => {}
-            Item::ShimBin(_, _) => {}
+            Item::ShimBin(_, _, _) => {}
             Item::Bash(_) => {}
             Item::Zsh(_) => {}
         }
