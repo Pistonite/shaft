@@ -53,10 +53,9 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
     }
     // mcp gui integration
     {
-        let mcp_zip =
-            hmgr::paths::download("ida-mcp.zip", metadata::hexrays::mcp::URL);
+        let mcp_zip = hmgr::paths::download("ida-mcp.zip", metadata::hexrays::mcp::URL);
         let plugin_path = cu::path!(&self_plugins / "mcp" / "plugins");
-        opfs::unarchive(&cat_zip, &plugin_path, true)?;
+        opfs::unarchive(&mcp_zip, &plugin_path, true)?;
     }
     Ok(())
 }

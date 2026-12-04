@@ -264,7 +264,6 @@ impl PythonStandaloneEnvironment {
         Ok(())
     }
 
-
     /// Write the scripts with the paths of this environment
     fn write_scripts(&self) -> cu::Result<()> {
         let dist_root = self.python_dist_root()?;
@@ -329,7 +328,8 @@ impl PythonStandaloneEnvironment {
         };
         let mut requirements = Vec::with_capacity(raw_requirements.len());
         for value in raw_requirements {
-            let value=  cu::check!(value.as_str(),
+            let value = cu::check!(
+                value.as_str(),
                 "project.dependencies in '{}' should only contain strings",
                 path.display()
             )?;
