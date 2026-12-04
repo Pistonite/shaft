@@ -93,7 +93,7 @@ require("lazy").setup {
             cmd = "FloatermToggle"
         }, {
             -- https://github.com/esmuellert/codediff.nvim
-            'esmuellert/codediff.nvim',                tag = "v4.0.8",
+            'esmuellert/codediff.nvim',                tag = "v4.2.2",
             cmd = "CodeDiff",
             config = function()
                 require("codediff").setup({
