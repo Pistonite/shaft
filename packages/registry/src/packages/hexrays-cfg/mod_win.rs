@@ -94,9 +94,7 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
     ))?;
     ctx.add_item(Item::shim_bin(
         bin_name!("hexrays-uvx"),
-        ShimCommand::target("uv").args([
-            "run", "--no-project", "--python", &python_bin
-        ]),
+        ShimCommand::target("uv").args(["run", "--no-project", "--python", &python_bin]),
     ))?;
     ctx.add_item(Item::shim_bin(
         bin_name!("vihexrays"),
