@@ -1,7 +1,5 @@
-use std::{
-    path::{Path, PathBuf},
-    sync::Arc,
-};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use cu::pre::*;
 
@@ -91,10 +89,13 @@ impl PythonStandaloneEnvironment {
 
     /// Ensure the environment is set-up and the dependencies are synced
     pub fn ensure(&self, bar: Option<Arc<cu::ProgressBar>>) -> cu::Result<()> {
+        // ensure dependencies can be read before doing the install
+        let user_deps = self.read_user_requirements()?;
         if self.python_dist_root().is_err() {
             self.install(bar.clone())?;
         }
 
+        self.sync_project(&user_deps)?;
         self.sync_deps(bar)?;
         Ok(())
     }
@@ -104,15 +105,6 @@ impl PythonStandaloneEnvironment {
             cu::which("uv"),
             "uv is required to install python standalone environment. please run 'shaft sync uv'"
         )?;
-        // ensure they can be read before doing the install
-        let user_deps = {
-            let mut deps = cu::check!(
-                self.read_user_requirements(),
-                "error reading user dependencies from pyproject.toml"
-            )?;
-            remove_packages(&mut deps, &self.managed_requirements);
-            deps
-        };
         // remove old /python... directories
         let mut to_delete = vec![];
         if self.location.exists() {
@@ -227,26 +219,12 @@ impl PythonStandaloneEnvironment {
         };
         cu::fs::write(externally_managed_file, externally_managed_content)?;
 
-        let path = self.location.join("pyproject.toml");
-        let content = include_str!("pyproject.toml")
-            .replace("!!PYTHON_VERSION!!", &self.version)
-            .replace("!!USER_REQUIREMENTS!!", &toml_string_array(&user_deps))
-            .replace(
-                "!!MANAGED_REQUIREMENTS!!",
-                &toml_string_array(&self.managed_requirements),
-            );
-        cu::fs::write(path, content)?;
-
-        cu::fs::write(self.location.join(".gitignore"), "*")?;
-
-        self.write_scripts(&dist_root)?;
-
         Ok(())
     }
 
     /// Run `uv sync --project` to sync the packages in the standalone python
     /// with the project. Same as running the pipi script with no args
-    pub fn sync_deps(&self, bar: Option<Arc<cu::ProgressBar>>) -> cu::Result<()> {
+    fn sync_deps(&self, bar: Option<Arc<cu::ProgressBar>>) -> cu::Result<()> {
         let uv = cu::check!(
             cu::which("uv"),
             "uv is required to sync python standalone environment. please run 'shaft sync uv'"
@@ -269,11 +247,29 @@ impl PythonStandaloneEnvironment {
         Ok(())
     }
 
+    /// Write pyproject.toml with the updated deps and versions
+    fn sync_project(&self, user_deps: &[String]) -> cu::Result<()> {
+        let path = self.location.join("pyproject.toml");
+        let content = include_str!("pyproject.toml")
+            .replace("!!PYTHON_VERSION!!", &self.version)
+            .replace("!!USER_REQUIREMENTS!!", &toml_string_array(user_deps))
+            .replace(
+                "!!MANAGED_REQUIREMENTS!!",
+                &toml_string_array(&self.managed_requirements),
+            );
+        cu::fs::write(path, content)?;
+        cu::fs::write(self.location.join(".gitignore"), "*")?;
+        self.write_scripts()?;
+
+        Ok(())
+    }
+
     /// Write the scripts with the paths of this environment
-    fn write_scripts(&self, dist_root: &Path) -> cu::Result<()> {
-        let python = self.python_executable_from_dist_root(dist_root);
+    fn write_scripts(&self) -> cu::Result<()> {
+        let dist_root = self.python_dist_root()?;
+        let python = self.python_executable_from_dist_root(&dist_root);
         let python = quote_path_for_script(&python)?;
-        let dist_root = quote_path_for_script(dist_root)?;
+        let dist_root = quote_path_for_script(&dist_root)?;
         let project = quote_path_for_script(&self.location)?;
 
         let (pipi_template, python_template, uvx_template, ext) = if cfg!(windows) {
@@ -306,7 +302,9 @@ impl PythonStandaloneEnvironment {
         Ok(())
     }
 
-    /// Read `dependencies` in `[project]` from the existing pyproject.toml
+    /// Read `dependencies` in `[project]` from the existing pyproject.toml,
+    /// with the managed requirements removed
+    #[cu::context("error reading user dependencies from pyproject.toml")]
     fn read_user_requirements(&self) -> cu::Result<Vec<String>> {
         let path = self.location.join("pyproject.toml");
         if !path.exists() {
@@ -318,26 +316,27 @@ impl PythonStandaloneEnvironment {
             "failed to parse '{}'",
             path.display()
         )?;
-        let Some(requirements) = pyproject.get("project").and_then(|x| x.get("dependencies"))
+        let Some(raw_requirements) = pyproject.get("project").and_then(|x| x.get("dependencies"))
         else {
             return Ok(vec![]);
         };
-        let Some(requirements) = requirements.as_array() else {
+        let Some(raw_requirements) = raw_requirements.as_array() else {
             cu::bail!(
                 "project.dependencies in '{}' is not an array",
                 path.display()
             );
         };
-        requirements
-            .iter()
-            .map(|x| match x.as_str() {
-                Some(x) => Ok(x.to_string()),
-                None => cu::bail!(
-                    "project.dependencies in '{}' should only contain strings",
-                    path.display()
-                ),
-            })
-            .collect()
+        let mut requirements = Vec::with_capacity(raw_requirements.len());
+        for value in raw_requirements {
+            let value = cu::check!(
+                value.as_str(),
+                "project.dependencies in '{}' should only contain strings",
+                path.display()
+            )?;
+            requirements.push(value.to_string());
+        }
+        remove_packages(&mut requirements, &self.managed_requirements);
+        Ok(requirements)
     }
 
     /// The /python<version> directory at install root
