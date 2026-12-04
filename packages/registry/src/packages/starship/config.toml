@@ -8,14 +8,21 @@ the config file for starship.
 
 [[section]]
 key = []
-children = [{
-    comment = """
+children = [
+    {
+        comment = """
 Build from source instead of binary release on GitHub.
 Requires reinstallation; You can force by `cargo uninstall starship`
 """,
-    key = ["build-from-source"],
-    value = false,
-}]
+        key = ["build-from-source"],
+        value = false,
+    },
+    {
+        comment = "Timeout for executing commands",
+        key = ["command-timeout"],
+        value = 3000,
+    }
+]
 
 [[section]]
 key = ["git"]
