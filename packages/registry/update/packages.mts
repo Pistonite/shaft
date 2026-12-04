@@ -534,11 +534,20 @@ export const pkg_hexrays: PackageFn = (meta) => [
     fetch_from_github_release({
         repo: meta.repo("catppuccin"),
         minReleaseAgeDays: 0,
-        artifacts: () => [ "catppuccin-ida.zip" ],
+        artifacts: (tag) => [ `catppuccin-ida-${tag}.zip` ],
         query: (_, tag, [zip]) => ({
             "catppuccin.VERSION": strip_v(tag),
             "catppuccin.URL": zip.url,
             "catppuccin.SHA": zip.sha,
         }),
-    })
+    }),
+    fetch_from_github_release({
+        repo: meta.repo("mcp"),
+        artifacts: (tag) => [ `ida-mcp-plugin-${strip_v(tag)}.zip` ],
+        query: (_, tag, [zip]) => ({
+            "mcp.VERSION": strip_v(tag),
+            "mcp.URL": zip.url,
+            "mcp.SHA": zip.sha,
+        }),
+    }),
 ];

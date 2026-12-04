@@ -22,7 +22,7 @@ pub fn verify(_: &Context) -> cu::Result<Verified> {
     check_in_shaft!("hexrays-python");
     check_in_shaft!("hexrays-uvx");
     check_in_shaft!("vihexrays");
-    check_config_version_cache!(CFG_VERSION);
+    check_version_cache!(CFG_VERSION);
     Ok(Verified::UpToDate)
 }
 pub fn download(ctx: &Context) -> cu::Result<()> {
@@ -30,6 +30,12 @@ pub fn download(ctx: &Context) -> cu::Result<()> {
         "catppuccin-ida.zip",
         metadata::hexrays::catppuccin::URL,
         metadata::hexrays::catppuccin::SHA,
+        ctx.bar(),
+    )?;
+    hmgr::download_file(
+        "ida-mcp.zip",
+        metadata::hexrays::mcp::URL,
+        metadata::hexrays::mcp::SHA,
         ctx.bar(),
     )?;
     Ok(())
@@ -43,6 +49,13 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
         let cat_zip =
             hmgr::paths::download("catppuccin-ida.zip", metadata::hexrays::catppuccin::URL);
         let plugin_path = self_plugins.join("catppuccin");
+        opfs::unarchive(&cat_zip, &plugin_path, true)?;
+    }
+    // mcp gui integration
+    {
+        let mcp_zip =
+            hmgr::paths::download("ida-mcp.zip", metadata::hexrays::mcp::URL);
+        let plugin_path = cu::path!(&self_plugins / "mcp" / "plugins");
         opfs::unarchive(&cat_zip, &plugin_path, true)?;
     }
     Ok(())
@@ -64,8 +77,7 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
         &python_path,
         "3.14.10",
         vec![
-            "ida-mcp>=20261028.0.3".to_string(),
-            "ida-nexus>=0.14.2".to_string(),
+            format!("ida-mcp=={}", metadata::hexrays::mcp::VERSION)
         ],
         "This is a shaft-managed Python standalone environment for IDA. Please use the pipi script to install dependencies".to_string()
     )?;
@@ -102,7 +114,7 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
     ))?;
 
     cu::check!(
-        apply_plugins(ctx, config.clean_plugins, &["catppuccin"]),
+        apply_plugins(ctx, config.clean_plugins, &["catppuccin", "mcp"]),
         "failed to apply hexrays plugins!"
     )?;
     THEME_VERSION.update()?;
@@ -201,7 +213,7 @@ fn ida_pro_user_dir() -> cu::Result<PathBuf> {
 config_file! {
     static CONFIG: Config = {
         template: include_str!("config.toml"),
-        migration: [ ],
+        migration: [],
     }
 }
 
