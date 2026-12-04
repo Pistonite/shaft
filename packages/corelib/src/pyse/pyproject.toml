@@ -10,6 +10,7 @@ requires-python = "==!!PYTHON_VERSION!!"
 # the standalone python. Use the pipi script instead:
 #   pipi <package>...  add packages and install them
 #   pipi               sync the environment after editing this file
+# To run a command from an installed package, use the uvx script
 # 
 #==================================================
 
