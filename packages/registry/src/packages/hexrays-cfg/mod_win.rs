@@ -6,7 +6,7 @@ use corelib::pyse;
 
 use crate::pre::*;
 
-register_binaries!("hexrays", "hexrays-python", "vihexrays"); // uv creates both python/python3
+register_binaries!("hexrays", "hexrays-python", "hexrays-uvx", "vihexrays"); // uv creates both python/python3
 binary_dependencies!(Uv, Viopen);
 version_cache!(static CFG_VERSION = metadata::hexrays::CFG_VERSION);
 version_cache!(static THEME_VERSION = metadata::hexrays::catppuccin::VERSION);
@@ -54,7 +54,9 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
     // mcp gui integration
     {
         let mcp_zip = hmgr::paths::download("ida-mcp.zip", metadata::hexrays::mcp::URL);
-        let plugin_path = cu::path!(&self_plugins / "mcp" / "plugins");
+        let plugin_path = cu::path!(&self_plugins / "mcp");
+        cu::fs::make_dir_empty(&plugin_path)?;
+        let plugin_path = cu::path!(plugin_path / "plugins" / "ida-mcp");
         opfs::unarchive(&mcp_zip, &plugin_path, true)?;
     }
     Ok(())
