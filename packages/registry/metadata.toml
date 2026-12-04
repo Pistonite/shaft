@@ -292,7 +292,7 @@ VERSION = "1.13.2"
 
 [starship]
 VERSION = "1.27.0"
-CFG_VERSION = "11"
+CFG_VERSION = "12"
 
 [nvim]
 REPO = "https://github.com/neovim/neovim"
@@ -347,7 +347,7 @@ REPO = "https://github.com/Pistonite/gradle-wrapper"
 VERSION = "0.1.1"
 
 [hexrays]
-CFG_VERSION = "1"
+CFG_VERSION = "2"
 catppuccin.REPO = "https://github.com/Pistonight/catppuccin-ida"
 catppuccin.VERSION = "0.2.2"
 catppuccin.URL = "https://github.com/Pistonight/catppuccin-ida/releases/download/v0.2.2/catppuccin-ida.zip"

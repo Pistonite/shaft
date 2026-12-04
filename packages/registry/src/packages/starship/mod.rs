@@ -56,6 +56,8 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
     let _ = writeln!(config_file, "format = '''{format}'''");
     let _ = writeln!(config_file, "{}", include_str!("common_head.toml"));
 
+    let _ = writeln!(config_file, "command_timeout = {}", config.command_timeout);
+
     let mut config_file_modules = String::new();
     let _ = writeln!(config_file_modules, "{}", include_str!("common.toml"));
     config_file_modules += "\n";
@@ -288,6 +290,7 @@ config_file! {
             "",
             "",
             "", // 0.4.29 add java
+            "", // 0.6.23 add command_timeout
         ],
     }
 }
@@ -295,6 +298,7 @@ config_file! {
 #[derive(Deserialize)]
 #[serde(rename_all = "kebab-case")]
 struct Config {
+    pub command_timeout: u32,
     pub build_from_source: bool,
     pub git: ConfigGit,
     pub toolchains: ConfigToolchains,

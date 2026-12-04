@@ -20,6 +20,7 @@ pub fn verify(_: &Context) -> cu::Result<Verified> {
     )?;
     check_in_shaft!("hexrays");
     check_in_shaft!("hexrays-python");
+    check_in_shaft!("hexrays-uvx");
     check_in_shaft!("vihexrays");
     check_config_version_cache!(CFG_VERSION);
     Ok(Verified::UpToDate)
@@ -62,7 +63,10 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
     let python_env = pyse::PythonStandaloneEnvironment::new(
         &python_path,
         "3.14.10",
-        vec![],
+        vec![
+            "ida-mcp>=20261028.0.3".to_string(),
+            "ida-nexus>=0.14.2".to_string(),
+        ],
         "This is a shaft-managed Python standalone environment for IDA. Please use the pipi script to install dependencies".to_string()
     )?;
     python_env.ensure(ctx.bar())?;
@@ -79,14 +83,18 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
         .wait_nz()?;
 
     let ida_bin = ida_dir.join("ida.exe");
-    let python_bin = python_env.python_interpreter()?;
+    let python_bin = python_env.python_interpreter()?.into_utf8()?;
     ctx.add_item(Item::shim_bin(
         bin_name!("hexrays"),
         ShimCommand::target(ida_bin.into_utf8()?),
     ))?;
     ctx.add_item(Item::shim_bin(
         bin_name!("hexrays-python"),
-        ShimCommand::target(python_bin.into_utf8()?),
+        ShimCommand::target(&python_bin),
+    ))?;
+    ctx.add_item(Item::shim_bin(
+        bin_name!("hexrays-uvx"),
+        ShimCommand::target("uv").args(["run", "--no-project", "--python", &python_bin]),
     ))?;
     ctx.add_item(Item::shim_bin(
         bin_name!("vihexrays"),
