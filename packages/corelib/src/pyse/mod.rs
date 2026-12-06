@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -31,16 +32,20 @@ pub struct PythonStandaloneEnvironment {
     /// group in pyproject.toml
     managed_requirements: Vec<String>,
 
+    /// Override paths in tool.uv.sources
+    managed_source_paths: BTreeMap<String, String>,
+
     /// Message printed when running pip directly, not through our script
     externally_managed_message: String,
 }
 
 impl PythonStandaloneEnvironment {
-    /// Create the environment structure bound to the specific version and location
+    /// Create the Python standalone environment structure bound to the specific version and location
     pub fn new(
         location: impl AsRef<Path>,
         version: &str,
         managed_requirements: Vec<String>,
+        managed_source_paths: BTreeMap<String, String>,
         externally_managed_message: String,
     ) -> cu::Result<Self> {
         let mut parts = version.split('.');
@@ -67,10 +72,19 @@ impl PythonStandaloneEnvironment {
             location.display()
         );
 
+        for key in managed_source_paths.keys() {
+            if !managed_requirements.contains(key) {
+                cu::bail!(
+                    "managed requirement {key} has a source override, but does not appear in the requirement list"
+                );
+            }
+        }
+
         Ok(Self {
             version,
             location,
             managed_requirements,
+            managed_source_paths,
             externally_managed_message,
         })
     }
@@ -219,6 +233,10 @@ impl PythonStandaloneEnvironment {
         };
         cu::fs::write(externally_managed_file, externally_managed_content)?;
 
+        if let Some(bar) = bar {
+            bar.done();
+        }
+
         Ok(())
     }
 
@@ -250,13 +268,19 @@ impl PythonStandaloneEnvironment {
     /// Write pyproject.toml with the updated deps and versions
     fn sync_project(&self, user_deps: &[String]) -> cu::Result<()> {
         let path = self.location.join("pyproject.toml");
-        let content = include_str!("pyproject.toml")
+        let mut content = include_str!("pyproject.toml")
             .replace("!!PYTHON_VERSION!!", &self.version)
             .replace("!!USER_REQUIREMENTS!!", &toml_string_array(user_deps))
             .replace(
                 "!!MANAGED_REQUIREMENTS!!",
                 &toml_string_array(&self.managed_requirements),
             );
+
+        content.push_str("\n[tool.uv.sources]\n");
+        for (pkg, path) in &self.managed_source_paths {
+            content.push_str(&format!("{pkg}.path = {path:?}\n"));
+        }
+
         cu::fs::write(path, content)?;
         cu::fs::write(self.location.join(".gitignore"), "*")?;
         self.write_scripts()?;

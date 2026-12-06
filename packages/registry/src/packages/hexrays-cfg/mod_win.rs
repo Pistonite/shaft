@@ -6,7 +6,7 @@ use corelib::pyse;
 
 use crate::pre::*;
 
-register_binaries!("hexrays", "hexrays-python", "hexrays-uvx", "vihexrays"); // uv creates both python/python3
+register_binaries!("hexrays", "hexrays-python", "hexrays-uvx", "vihexrays");
 binary_dependencies!(Uv, Viopen);
 version_cache!(static CFG_VERSION = metadata::hexrays::CFG_VERSION);
 version_cache!(static THEME_VERSION = metadata::hexrays::catppuccin::VERSION);
@@ -80,6 +80,7 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
         vec![
             format!("ida-mcp=={}", metadata::hexrays::mcp::VERSION)
         ],
+        Default::default(),
         "This is a shaft-managed Python standalone environment for IDA. Please use the pipi script to install dependencies".to_string()
     )?;
     python_env.ensure(ctx.bar())?;

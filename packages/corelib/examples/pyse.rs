@@ -24,6 +24,7 @@ fn main(args: Args) -> cu::Result<()> {
         &args.location,
         &args.version,
         args.requirements,
+        Default::default(),
         "this is a test environment, use the pipi script to install packages".to_string(),
     )?;
     if let Ok(x) = env.python_interpreter() {
