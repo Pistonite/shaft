@@ -112,6 +112,8 @@ vim.api.nvim_create_autocmd("FileType", {
         local custom_highlight = CUSTOM_HIGHLIGHTS[ft]
         if not custom_highlight then return end
 
+        CUSTOM_HIGHLIGHTS[ft] = nil
+
         local files = vim.treesitter.query.get_files(ft, "highlights")
         local queries = {}
         for _, file in ipairs(files) do
