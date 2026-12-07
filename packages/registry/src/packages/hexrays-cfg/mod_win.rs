@@ -8,7 +8,6 @@ use crate::pre::*;
 
 register_binaries!("hexrays", "hexrays-python", "hexrays-uvx", "vihexrays");
 binary_dependencies!(Uv, Viopen);
-version_cache!(static VERSION = metadata::hexrays::VERSION);
 version_cache!(static CFG_VERSION = metadata::hexrays::CFG_VERSION);
 version_cache!(static THEME_VERSION = metadata::hexrays::catppuccin::VERSION);
 
@@ -22,7 +21,6 @@ pub fn verify(_: &Context) -> cu::Result<Verified> {
     check_in_shaft!("hexrays-python");
     check_in_shaft!("hexrays-uvx");
     check_in_shaft!("vihexrays");
-    check_version_cache!(VERSION);
     check_version_cache!(CFG_VERSION);
     Ok(Verified::UpToDate)
 }
