@@ -65,7 +65,7 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
             &install_root,
             install_root.join(dist_name),
             &ghidra_install_dir,
-            true,
+            false,
             ctx.bar(),
         )?;
     }
@@ -120,7 +120,7 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
             let e = e?;
             let name = e.file_name();
             if name.as_encoded_bytes().starts_with(b"pyghidra-")
-                && name.as_encoded_bytes().ends_with(b"py3-none-nay.whl")
+                && name.as_encoded_bytes().ends_with(b"py3-none-any.whl")
             {
                 found = Some(name);
                 break;
@@ -135,7 +135,7 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
         cu::path!(pyghidra_wheel_dir / found).into_utf8()?
     };
     let python_install = pyse::PythonStandaloneEnvironment::new(
-        &python_dir, "3.14.10", vec![],
+        &python_dir, "3.14.10", vec!["pyghidra".to_string()],
         [("pyghidra".to_string(), pyghidra_wheel)].into_iter().collect(),
         "This is a shaft-managed Python standalone environment for Ghidra. Please use the pipi script to install dependencies".to_string()
     )?;
@@ -189,25 +189,25 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
 
     // zap launch properties as well
     {
+        let java_home_override_line = format!("JAVA_HOME_OVERRIDE={}\n", java_home.as_utf8()?);
         let launch_properties_file =
             cu::path!(&ghidra_install_dir / "support" / "launch.properties");
-        let mut launch_properties = cu::fs::read_string(&launch_properties_file)?;
-        let start_i = cu::check!(
-            launch_properties.find("\nJAVA_HOME_OVERRIDE="),
-            "cannot find JAVA_HOME_OVERRIDE in launch.properties"
-        )?;
-        let end_i = match launch_properties[start_i + 1..].find('\n') {
-            Some(i) => start_i + 1 + i,
-            None => launch_properties.len(),
-        };
-        launch_properties.replace_range(
-            start_i..end_i,
-            &format!("\nJAVA_HOME_OVERRIDE={}", java_home.as_utf8()?),
-        );
-        if !launch_properties.ends_with('\n') {
-            launch_properties.push('\n');
+        let launch_properties = cu::fs::read_string(&launch_properties_file)?;
+        let mut out = String::new();
+        let mut found = false;
+        for line in launch_properties.lines() {
+            if line.trim().starts_with("JAVA_HOME_OVERRIDE=") {
+                found = true;
+                out.push_str(&java_home_override_line);
+                continue;
+            }
+            out.push_str(line);
+            out.push('\n')
         }
-        cu::fs::write(launch_properties_file, launch_properties)?;
+        if !found {
+            out.push_str(&java_home_override_line);
+        }
+        cu::fs::write(launch_properties_file, out)?;
         cu::print!("updated launch.properties");
     }
 

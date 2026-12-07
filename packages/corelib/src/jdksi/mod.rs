@@ -24,7 +24,7 @@ impl JdkStandaloneInstallation {
         );
 
         Ok(Self {
-            version: version.to_string(),
+            version: version.trim().to_string(),
             location,
         })
     }
@@ -53,6 +53,11 @@ impl JdkStandaloneInstallation {
                     cu::print!("java installation is up-to-date: {x}");
                     return Ok(());
                 }
+                cu::hint!(
+                    "updating java installation for ghidra: {} -> {}",
+                    self.version,
+                    x
+                )
             }
         }
 
@@ -60,7 +65,7 @@ impl JdkStandaloneInstallation {
     }
 
     fn install(&self, bar: Option<Arc<cu::ProgressBar>>) -> cu::Result<()> {
-        cu::which("jabba")?
+        let (child, bar, _) = cu::which("jabba")?
             .command()
             .add(cu::args![
                 "install",
@@ -74,6 +79,8 @@ impl JdkStandaloneInstallation {
             )
             .stdin_null()
             .spawn()?;
+        child.wait_nz()?;
+        bar.done();
         let jdk_version_file = self.location.join("JDK_VERSION.txt");
         cu::fs::write(jdk_version_file, &self.version)?;
         Ok(())
