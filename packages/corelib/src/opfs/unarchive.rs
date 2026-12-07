@@ -239,7 +239,7 @@ pub mod imp {
             ])
         };
         let (child, spinner, _) = command
-            .stdoe(cu::pio::spinner("extracting").configure_spinner(|x| x.keep(false)))
+            .stdoe(cu::pio::spinner("extracting").debug().configure_spinner(|x| x.keep(false)))
             .stdin_null()
             .spawn()?;
         child.wait_nz()?;

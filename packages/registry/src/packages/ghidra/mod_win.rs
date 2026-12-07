@@ -74,7 +74,7 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
     cu::fs::make_dir(&extensions)?;
 
     {
-        let zip = hmgr::paths::download("switch-loader.zip", metadata::ghidra::URL);
+        let zip = hmgr::paths::download("switch-loader.zip", metadata::ghidra::switch_loader::URL);
         cu::fs::rec_remove(extensions.join("SwitchLoader"))?;
         opfs::unarchive(&zip, &extensions, false)?;
         NSO_LOADER_VERSION.update()?;
