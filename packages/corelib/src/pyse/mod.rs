@@ -101,11 +101,15 @@ impl PythonStandaloneEnvironment {
         Ok(self.python_dynamic_library_from_dist_root(&dist_root))
     }
 
+    pub fn is_installed(&self) -> bool {
+        self.python_dist_root().is_ok()
+    }
+
     /// Ensure the environment is set-up and the dependencies are synced
     pub fn ensure(&self, bar: Option<Arc<cu::ProgressBar>>) -> cu::Result<()> {
         // ensure dependencies can be read before doing the install
         let user_deps = self.read_user_requirements()?;
-        if self.python_dist_root().is_err() {
+        if !self.is_installed() {
             self.install(bar.clone())?;
         }
 

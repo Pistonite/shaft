@@ -8,20 +8,21 @@ use crate::pre::*;
 
 register_binaries!("hexrays", "hexrays-python", "hexrays-uvx", "vihexrays");
 binary_dependencies!(Uv, Viopen);
+version_cache!(static VERSION = metadata::hexrays::VERSION);
 version_cache!(static CFG_VERSION = metadata::hexrays::CFG_VERSION);
 version_cache!(static THEME_VERSION = metadata::hexrays::catppuccin::VERSION);
-
-static IDA_PRO_VERSION: &str = "9.4";
 
 pub fn verify(_: &Context) -> cu::Result<Verified> {
     cu::check!(
         find_ida_pro(),
-        "hexrays-cfg requires IDA Pro {IDA_PRO_VERSION} to be installed"
+        "hexrays-cfg requires IDA Pro {} to be installed",
+        metadata::hexrays::VERSION,
     )?;
     check_in_shaft!("hexrays");
     check_in_shaft!("hexrays-python");
     check_in_shaft!("hexrays-uvx");
     check_in_shaft!("vihexrays");
+    check_version_cache!(VERSION);
     check_version_cache!(CFG_VERSION);
     Ok(Verified::UpToDate)
 }
@@ -190,11 +191,13 @@ pub fn uninstall(ctx: &Context) -> cu::Result<()> {
 fn find_ida_pro() -> cu::Result<PathBuf> {
     let system_drive = opfs::system_drive()?;
     let ida_path = PathBuf::from(format!(
-        "{system_drive}\\Program Files\\IDA Professional {IDA_PRO_VERSION}"
+        "{system_drive}\\Program Files\\IDA Professional {}",
+        metadata::hexrays::VERSION
     ));
     if !ida_path.is_dir() {
         cu::bail!(
-            "IDA Pro {IDA_PRO_VERSION} is not installed: expected installation at '{}'",
+            "IDA Pro {} is not installed: expected installation at '{}'",
+            metadata::hexrays::VERSION,
             ida_path.display()
         );
     }

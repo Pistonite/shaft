@@ -139,6 +139,9 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
         [("pyghidra".to_string(), pyghidra_wheel)].into_iter().collect(),
         "This is a shaft-managed Python standalone environment for Ghidra. Please use the pipi script to install dependencies".to_string()
     )?;
+    cu::warn!(
+        "PyGhidra's GUI mode requires setting DPI awareness manually on the python executable!"
+    );
     cu::check!(
         python_install.ensure(ctx.bar()),
         "failed to install python for ghidra"
@@ -166,7 +169,13 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
 
     ctx.add_item(Item::shim_bin(
         bin_name!("pyghidra"),
-        add_java(ShimCommand::target(&python_bin).args(["-m", "ghidra"]))?,
+        add_java(ShimCommand::target("uv").args([
+            "run",
+            "--no-project",
+            "--python",
+            &python_bin,
+            "pyghidra",
+        ]))?,
     ))?;
     ctx.add_item(Item::shim_bin(
         bin_name!("ghidra-python"),

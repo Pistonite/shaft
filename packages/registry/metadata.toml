@@ -347,6 +347,7 @@ REPO = "https://github.com/Pistonite/gradle-wrapper"
 VERSION = "0.1.1"
 
 [hexrays]
+VERSION = "9.5"
 CFG_VERSION = "3"
 catppuccin.REPO = "https://github.com/Pistonight/catppuccin-ida"
 catppuccin.VERSION = "0.3.0"
@@ -358,7 +359,7 @@ mcp.URL = "https://github.com/HexRaysSA/ida-mcp/releases/download/v20261028.0.3/
 mcp.SHA = "92a52aa13a69391aae7cb9a75e137fe80869f711a667c0ffed156e6fa72229b0"
 
 [ghidra]
-CFG_VERSION = "1"
+CFG_VERSION = "2"
 REPO = "https://github.com/NationalSecurityAgency/ghidra"
 VERSION = "12.2"
 URL = "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip"
