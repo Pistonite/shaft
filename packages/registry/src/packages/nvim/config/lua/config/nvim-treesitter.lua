@@ -89,3 +89,44 @@ vim.api.nvim_create_user_command('TSReload', function(_)
 end, {
         desc = 'Reload treesitter cached filetypes'
     })
+
+-- Define custom highlights override/adjustments
+local CUSTOM_HIGHLIGHTS = {
+    -- better display the constants in lua and python
+    lua = [[
+        ((identifier) @constant.uppercase
+          (#lua-match? @constant.uppercase "^[A-Z_][A-Z0-9_]*$")
+          (#lua-match? @constant.uppercase "[A-Z]")
+          (#set! priority 200))
+    ]],
+    python = [[
+        ((identifier) @constant.uppercase
+          (#lua-match? @constant.uppercase "^[A-Z_][A-Z0-9_]*$")
+          (#lua-match? @constant.uppercase "[A-Z]")
+          (#set! priority 200))
+    ]]
+}
+vim.api.nvim_create_autocmd("FileType", {
+    callback = function(args)
+        local ft = args.match
+        local custom_highlight = CUSTOM_HIGHLIGHTS[ft]
+        if not custom_highlight then return end
+
+        local files = vim.treesitter.query.get_files(ft, "highlights")
+        local queries = {}
+        for _, file in ipairs(files) do
+            table.insert(queries, table.concat(vim.fn.readfile(file), '\n'))
+        end
+        table.insert(queries, custom_highlight)
+        vim.treesitter.query.set(ft, "highlights", table.concat(queries, "\n"))
+
+        -- restart TS so the highlights are reloaded
+        vim.defer_fn(function()
+            vim.treesitter.stop(0)
+            vim.treesitter.start(0, ft)
+            vim.cmd("redraw!")
+        end, 100)
+    end
+})
+
+
