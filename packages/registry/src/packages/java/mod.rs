@@ -56,7 +56,10 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
         .command()
         .env("JABBA_HOME", &jabba_home)
         .args(["install", &config.default_jdk])
-        .stdoe(cu::pio::spinner("install java").configure_spinner(|b| b.parent(ctx.bar())))
+        .stdoe(
+            cu::pio::spinner(format!("installing jdk {}", config.default_jdk))
+                .configure_spinner(|b| b.parent(ctx.bar())),
+        )
         .stdin_null()
         .spawn()?;
     child.wait_nz()?;

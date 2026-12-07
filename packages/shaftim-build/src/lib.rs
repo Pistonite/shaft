@@ -27,6 +27,10 @@ pub struct ShimCommand {
     /// directly.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     paths: Vec<String>,
+
+    /// Additional environment variables
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    envs: Vec<(String, String)>,
 }
 
 fn bool_is_false(b: &bool) -> bool {
@@ -42,6 +46,7 @@ impl ShimCommand {
             args: Default::default(),
             bash: false,
             paths: Default::default(),
+            envs: Default::default(),
         }
     }
     /// Set additional args
@@ -60,6 +65,13 @@ impl ShimCommand {
     #[inline(always)]
     pub fn paths(mut self, paths: impl IntoIterator<Item = impl Into<String>>) -> Self {
         self.paths = paths.into_iter().map(|x| x.into()).collect();
+        self
+    }
+
+    /// Set additional envs to prepend before executing
+    #[inline(always)]
+    pub fn envs(mut self, envs: impl IntoIterator<Item = impl Into<(String, String)>>) -> Self {
+        self.envs = envs.into_iter().map(|x| x.into()).collect();
         self
     }
 }

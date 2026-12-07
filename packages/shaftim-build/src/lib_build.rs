@@ -46,8 +46,10 @@ fn build_internal(config_path: &Path) -> cu::Result<pm::TokenStream2> {
             };
             let target = command.target;
             let args = command.args;
+            let envs = command.envs;
+            let env_tuples = envs.into_iter().map(|(k, v)| pm::quote! { (#k,#v) });
             match_blocks.push(pm::quote! {
-                return lib::exec_bash_replace(&[ #target, #( ,#args )* ], args, #set_path_impl);
+                return lib::exec_bash_replace(&[ #target, #( ,#args )* ], args, #set_path_impl, &[ #( #env_tuples, )* ]);
             });
             continue;
         }
@@ -67,12 +69,21 @@ fn build_internal(config_path: &Path) -> cu::Result<pm::TokenStream2> {
             pm::quote! {}
         };
 
+        let set_envs_impl = if !command.envs.is_empty() {
+            let envs = command.envs;
+            let env_tuples = envs.into_iter().map(|(k, v)| pm::quote! { (#k,#v) });
+            pm::quote! { c.envs([ #( #env_tuples, )* ]); }
+        } else {
+            pm::quote! {}
+        };
+
         let target = command.target;
         match_blocks.push(pm::quote! {
             #[allow(unused_mut)]
             let mut c = Command::new(#target);
             #set_path_impl
             #set_args_impl
+            #set_envs_impl
             c
         });
     }

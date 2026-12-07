@@ -11,6 +11,9 @@ pub mod jsexe;
 /// Python standalone environment manager (needs UV)
 pub mod pyse;
 
+/// JDK standalone installation manager (needs Jabba)
+pub mod jdksi;
+
 pub use hmgr::{ItemMgr, Version, VersionCache};
 
 pub mod config;

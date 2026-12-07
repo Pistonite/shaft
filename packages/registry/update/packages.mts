@@ -551,3 +551,40 @@ export const pkg_hexrays: PackageFn = (meta) => [
         }),
     }),
 ];
+export const pkg_ghidra: PackageFn = (meta) => [
+    fetch_from_github_release({
+        repo: meta.repo(),
+        artifact: (all) => {
+            const artifact = all.find(x => x.startsWith("ghidra_") && x.endsWith(".zip"));
+            if (!artifact) { throw new Error("could not find ghidra artifact"); }
+            return [ artifact ];
+        },
+        query: (_, tag, [zip]) => {
+            if (!tag.startsWith("Ghidra_") || !tag.endsWith("_build")) {
+                throw new Error(`invalid ghidra tag format: ${tag}`)
+            }
+            const version = tag.substring(7, tag.length-6);
+            return {
+                "VERSION": version,
+                "URL": zip.url,
+                "SHA": zip.sha,
+            }
+        },
+    }),
+    fetch_from_github_release({
+        repo: meta.repo("switch_loader"),
+        artifact: (all) => {
+            const artifact = all.find(x => x.startsWith("SwitchLoader-") && x.endsWith(".zip"));
+            if (!artifact) { throw new Error("could not find switch loader artifact"); }
+            return [ artifact ];
+        },
+        query: (_, tag, [zip]) => {
+            const version = strip_v(tag.split("-")[0]);
+            return {
+                "switch_loader.VERSION": version,
+                "switch_loader.URL": zip.url,
+                "switch_loader.SHA": zip.sha,
+            }
+        },
+    }),
+];

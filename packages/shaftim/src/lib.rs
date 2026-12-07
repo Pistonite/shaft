@@ -68,6 +68,7 @@ pub fn exec_bash_replace(
     cfg_args: &[&str],
     cli_args: std::env::ArgsOs,
     paths_to_prepend: Option<&str>,
+    envs: &[(&str, &str)],
 ) -> std::process::ExitCode {
     // the library we use only supports utf8
     let mut cli_args_utf8 = Vec::with_capacity(cli_args.len());
@@ -86,6 +87,7 @@ pub fn exec_bash_replace(
     );
     let mut cmd = Command::new("bash.exe");
     cmd.args(["-c", &script]);
+    cmd.envs(envs.iter().copied());
     if let Some(p) = paths_to_prepend {
         set_path(&mut cmd, p);
     }

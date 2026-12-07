@@ -1,0 +1,9 @@
+[[section]]
+key = []
+children = [
+    { 
+        key = ["jdk"],
+        comment = "JDK version to use (a jabba jdk version string)",
+        value = "microsoft@25",
+    }
+]
