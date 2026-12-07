@@ -186,6 +186,30 @@ pub fn configure(ctx: &Context) -> cu::Result<()> {
         ShimCommand::target("viopen").args([install_root.into_utf8()?]),
     ))?;
 
+    // zap launch properties as well
+    {
+        let launch_properties_file =
+            cu::path!(&ghidra_install_dir / "support" / "launch.properties");
+        let mut launch_properties = cu::fs::read_string(&launch_properties_file)?;
+        let start_i = cu::check!(
+            launch_properties.find("\nJAVA_HOME_OVERRIDE="),
+            "cannot find JAVA_HOME_OVERRIDE in launch.properties"
+        )?;
+        let end_i = match launch_properties[start_i + 1..].find('\n') {
+            Some(i) => start_i + 1 + i,
+            None => launch_properties.len(),
+        };
+        launch_properties.replace_range(
+            start_i..end_i,
+            &format!("\nJAVA_HOME_OVERRIDE={}", java_home.as_utf8()?),
+        );
+        if !launch_properties.ends_with('\n') {
+            launch_properties.push('\n');
+        }
+        cu::fs::write(launch_properties_file, launch_properties)?;
+        cu::print!("updated launch.properties");
+    }
+
     CFG_VERSION.update()?;
 
     Ok(())

@@ -87,7 +87,7 @@ pub fn exec_bash_replace(
     );
     let mut cmd = Command::new("bash.exe");
     cmd.args(["-c", &script]);
-    cmd.envs(envs);
+    cmd.envs(envs.iter().copied());
     if let Some(p) = paths_to_prepend {
         set_path(&mut cmd, p);
     }
