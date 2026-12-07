@@ -71,6 +71,7 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
     }
 
     let extensions = install_root.join("extensions");
+    cu::fs::make_dir(&extensions)?;
 
     {
         let zip = hmgr::paths::download("switch-loader.zip", metadata::ghidra::URL);
