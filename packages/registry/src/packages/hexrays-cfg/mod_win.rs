@@ -22,6 +22,7 @@ pub fn verify(_: &Context) -> cu::Result<Verified> {
     check_in_shaft!("hexrays-uvx");
     check_in_shaft!("vihexrays");
     check_version_cache!(CFG_VERSION);
+    check_version_cache!(THEME_VERSION);
     Ok(Verified::UpToDate)
 }
 pub fn download(ctx: &Context) -> cu::Result<()> {
