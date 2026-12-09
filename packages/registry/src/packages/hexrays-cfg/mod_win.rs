@@ -47,7 +47,7 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
     // catppuccin theme
     {
         let zip = hmgr::paths::download("catppuccin-ida.zip", metadata::hexrays::catppuccin::URL);
-        let plugin_path = cu::path!(&self_plugins / "mcp");
+        let plugin_path = cu::path!(&self_plugins / "catppuccin");
         cu::fs::make_dir_empty(&plugin_path)?;
         let plugin_path = cu::path!(plugin_path / "plugins" / "catppuccin");
         opfs::unarchive(&zip, &plugin_path, true)?;

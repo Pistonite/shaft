@@ -348,7 +348,7 @@ VERSION = "0.1.1"
 
 [hexrays]
 VERSION = "9.5"
-CFG_VERSION = "3"
+CFG_VERSION = "4"
 catppuccin.REPO = "https://github.com/Pistonight/catppuccin-ida"
 catppuccin.VERSION = "0.4.0"
 catppuccin.URL = "https://github.com/Pistonight/catppuccin-ida/releases/download/v0.4.0/catppuccin-ida-v0.4.0.zip"
