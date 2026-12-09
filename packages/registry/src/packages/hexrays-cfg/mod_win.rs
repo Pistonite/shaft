@@ -45,18 +45,19 @@ pub fn install(ctx: &Context) -> cu::Result<()> {
 
     // catppuccin theme
     {
-        let cat_zip =
-            hmgr::paths::download("catppuccin-ida.zip", metadata::hexrays::catppuccin::URL);
-        let plugin_path = self_plugins.join("catppuccin");
-        opfs::unarchive(&cat_zip, &plugin_path, true)?;
+        let zip = hmgr::paths::download("catppuccin-ida.zip", metadata::hexrays::catppuccin::URL);
+        let plugin_path = cu::path!(&self_plugins / "mcp");
+        cu::fs::make_dir_empty(&plugin_path)?;
+        let plugin_path = cu::path!(plugin_path / "plugins" / "catppuccin");
+        opfs::unarchive(&zip, &plugin_path, true)?;
     }
     // mcp gui integration
     {
-        let mcp_zip = hmgr::paths::download("ida-mcp.zip", metadata::hexrays::mcp::URL);
+        let zip = hmgr::paths::download("ida-mcp.zip", metadata::hexrays::mcp::URL);
         let plugin_path = cu::path!(&self_plugins / "mcp");
         cu::fs::make_dir_empty(&plugin_path)?;
         let plugin_path = cu::path!(plugin_path / "plugins" / "ida-mcp");
-        opfs::unarchive(&mcp_zip, &plugin_path, true)?;
+        opfs::unarchive(&zip, &plugin_path, true)?;
     }
     Ok(())
 }
