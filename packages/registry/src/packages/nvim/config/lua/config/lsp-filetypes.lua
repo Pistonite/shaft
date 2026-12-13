@@ -99,6 +99,7 @@ local SERVERS = {
         end
     },
     oxlint = {
+        config = true,
         should_enable = function(bufnr, file_path)
             local OXLINT_CONFIGS = { ".oxlintrc.json", "oxlint.config.mts", "oxlint.config.ts" }
             return has_config_upward(bufnr, file_path, {".git", "package.json"}, OXLINT_CONFIGS)
