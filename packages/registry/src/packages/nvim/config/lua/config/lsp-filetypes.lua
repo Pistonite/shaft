@@ -42,7 +42,7 @@ end
 -- in which case it should be an object
 local FILE_TYPES = {
     lua = "lua_ls",
-    python = "basedpyright",
+    python = {"basedpyright", "ruff"},
     c = "clangd",
     cpp = "clangd",
     typescript = { "eslint", "oxlint", "tsc" },
@@ -86,6 +86,7 @@ local SERVERS = {
         mason_package = "lua-language-server"
     },
     basedpyright = {},
+    ruff = {},
     eslint = {
         mason_package = "eslint-lsp",
         should_enable = function(bufnr, file_path)
